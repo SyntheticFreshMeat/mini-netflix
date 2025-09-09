@@ -1,0 +1,24 @@
+# Ignorar medios locales y binarios pesados
+/media/
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.webm
+*.ogg
+
+
+# Posters e imágenes de pelis (OPCIONAL)
+# *.jpg
+# *.jpeg
+# *.png
+# *.webp
+
+# Entornos/IDE
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+.env

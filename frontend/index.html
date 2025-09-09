@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>NetRCliX</title>
+    <style>
+        :root {
+            --bg: #0f1724;
+            --card: #0b1220;
+            --accent: #eab308;
+            --muted: #9aa4b2;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: Inter, system-ui, Segoe UI, Roboto, Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            color: #fff;
+            min-height: 100vh;
+            background: url('/frontend/fondoAE.jpg') no-repeat center center fixed;
+            background-size: cover;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: -1;
+        }
+
+        header {
+            padding: 18px 28px;
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hero {
+            padding: 18px 28px 6px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            padding: 10px 12px;
+        }
+
+        /* ------------------- TARJETAS ------------------- */
+        .card {
+            position: relative;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(41, 192, 11, 0.4);
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(40, 211, 6, 0.4), 0 0 15px rgba(234, 179, 8, 0.5);
+        }
+
+        .poster {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            transition: box-shadow 0.2s, transform 0.2s;
+        }
+
+        .card:hover .poster {
+            box-shadow: 0 0 20px #2efa0599;
+            transform: scale(1.03);
+        }
+
+        .meta {
+            padding: 10px 12px;
+        }
+
+        .title {
+            font-size: 15px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ------------------- BORDES ANIMADOS PREMIUM ------------------- */
+        .card::before,
+        .card::after,
+        .card .border-bottom,
+        .card .border-left {
+            content: '';
+            position: absolute;
+            pointer-events: none;
+            z-index: 2;
+            background: linear-gradient(90deg, yellow, orange, yellow);
+            border-radius: 12px;
+            transition: box-shadow 0.3s;
+        }
+
+        /* top */
+        .card::before {
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background: linear-gradient(90deg, yellow, orange, yellow);
+        }
+
+        /* right */
+        .card::after {
+            top: 0;
+            right: 0;
+            width: 2px;
+            height: 0%;
+            background: linear-gradient(180deg, yellow, orange, yellow);
+        }
+
+        /* bottom */
+        .border-bottom {
+            bottom: 0;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background: linear-gradient(270deg, yellow, orange, yellow);
+        }
+
+        /* left */
+        .border-left {
+            top: 0;
+            left: 0;
+            width: 2px;
+            height: 0%;
+            background: linear-gradient(360deg, yellow, orange, yellow);
+        }
+
+        /* animaciones al hover */
+        .card:hover::before {
+            animation: moveTop 1.5s linear forwards, glowBorder 0.3s 1.5s forwards;
+        }
+
+        .card:hover::after {
+            animation: moveRight 1.5s linear forwards, glowBorder 0.3s 1.5s forwards;
+        }
+
+        .card:hover .border-bottom {
+            animation: moveBottom 1.5s linear forwards, glowBorder 0.3s 1.5s forwards;
+        }
+
+        .card:hover .border-left {
+            animation: moveLeft 1.5s linear forwards, glowBorder 0.3s 1.5s forwards;
+        }
+
+        @keyframes moveTop {
+            0% {
+                width: 0%;
+            }
+
+            100% {
+                width: 100%;
+            }
+        }
+
+        @keyframes moveRight {
+            0% {
+                height: 0%;
+            }
+
+            100% {
+                height: 100%;
+            }
+        }
+
+        @keyframes moveBottom {
+            0% {
+                width: 0%;
+            }
+
+            100% {
+                width: 100%;
+            }
+        }
+
+        @keyframes moveLeft {
+            0% {
+                height: 0%;
+            }
+
+            100% {
+                height: 100%;
+            }
+        }
+
+        @keyframes glowBorder {
+            0% {
+                box-shadow: 0 0 0px #39ff14;
+            }
+
+            50% {
+                box-shadow: 0 0 12px #00ff99;
+            }
+
+            100% {
+                box-shadow: 0 0 18px #39ff14;
+            }
+        }
+
+
+        /* ------------------- PLAYER MODAL ------------------- */
+        #player {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 60;
+        }
+
+        #backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.7);
+        }
+
+        .playerBox {
+            position: relative;
+            z-index: 70;
+            width: 90%;
+            max-width: 1000px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 30px 60px rgba(2, 6, 23, 0.6);
+        }
+
+        video {
+            width: 100%;
+            height: auto;
+            display: block;
+            background: #000;
+        }
+
+        .closeBtn {
+            position: absolute;
+            right: 8px;
+            top: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: #fff;
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 230px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div
+            style="width:44px;height:44px;border-radius:10px;background:linear-gradient(90deg,var(--accent),#ff7a18);display:flex;align-items:center;justify-content:center;font-weight:700">
+            RC</div>
+        NetRCliX
+    </header>
+    <div class="hero">A L I E N earth — haz clic en una carátula para reproducir</div>
+
+    <main id="grid" class="grid" aria-live="polite"></main>
+
+    <!-- player modal -->
+    <div id="player" role="dialog" aria-hidden="true">
+        <div id="backdrop" onclick="closePlayer()"></div>
+        <div class="playerBox">
+            <button class="closeBtn" onclick="closePlayer()">✕</button>
+            <video id="video" controls playsinline></video>
+        </div>
+    </div>
+
+    <script>
+        const placeholder = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="225">' +
+            '<rect width="100%" height="100%" fill="#111"/>' +
+            '<text x="50%" y="50%" fill="#9aa4b2" font-family="Arial" font-size="20" text-anchor="middle" dominant-baseline="middle">No poster</text>' +
+            '</svg>'
+        );
+
+        async function loadMovies() {
+            try {
+                const res = await fetch('/api/movies');
+                if (!res.ok) throw new Error('Error API');
+                const movies = await res.json();
+                const grid = document.getElementById('grid');
+                grid.innerHTML = '';
+                if (movies.length === 0) {
+                    grid.innerHTML = '<div style="padding:20px;color:var(--muted)">No se encontraron vídeos en la carpeta.</div>';
+                    return;
+                }
+                movies.forEach(m => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+
+                    // Agregar bordes para animación
+                    const borderBottom = document.createElement('div');
+                    borderBottom.className = 'border-bottom';
+                    const borderLeft = document.createElement('div');
+                    borderLeft.className = 'border-left';
+                    card.appendChild(borderBottom);
+                    card.appendChild(borderLeft);
+
+                    const img = document.createElement('img');
+                    img.className = 'poster';
+                    img.src = m.poster || placeholder;
+                    img.alt = m.title;
+
+                    const meta = document.createElement('div');
+                    meta.className = 'meta';
+                    const title = document.createElement('div');
+                    title.className = 'title';
+                    title.textContent = m.title;
+                    meta.appendChild(title);
+
+                    card.appendChild(img);
+                    card.appendChild(meta);
+
+                    card.addEventListener('click', () => openPlayer(m.url));
+                    grid.appendChild(card);
+                });
+            } catch (err) {
+                console.error(err);
+                document.getElementById('grid').innerHTML = '<div style="padding:20px;color:var(--muted)">Error cargando películas.</div>';
+            }
+        }
+
+        function openPlayer(url) {
+            const p = document.getElementById('player');
+            const video = document.getElementById('video');
+            video.src = url;
+            video.preload = 'metadata';
+            p.style.display = 'flex';
+            p.setAttribute('aria-hidden', 'false');
+            setTimeout(() => video.play().catch(() => { }), 120);
+        }
+
+        function closePlayer() {
+            const p = document.getElementById('player');
+            const video = document.getElementById('video');
+            video.pause();
+            video.removeAttribute('src');
+            video.load();
+            p.style.display = 'none';
+            p.setAttribute('aria-hidden', 'true');
+        }
+
+        loadMovies();
+    </script>
+</body>
+
+</html>
